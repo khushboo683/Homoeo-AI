@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -52,6 +53,7 @@ func (h *handler) list(w http.ResponseWriter, r *http.Request) {
 
 	page, err := h.store.List(r.Context(), f)
 	if err != nil {
+		slog.Error("catalog list failed", "err", err)
 		httpx.Error(w, http.StatusInternalServerError, "could not load medicines")
 		return
 	}
@@ -72,6 +74,7 @@ func (h *handler) get(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, ErrNotFound):
 		httpx.Error(w, http.StatusNotFound, "medicine not found")
 	case err != nil:
+		slog.Error("catalog get failed", "id", id, "err", err)
 		httpx.Error(w, http.StatusInternalServerError, "could not load medicine")
 	default:
 		httpx.JSON(w, http.StatusOK, p)
