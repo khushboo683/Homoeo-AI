@@ -29,7 +29,8 @@ func main() {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	auth.Routes(mux)
-	catalog.Routes(mux)
+	// TODO: swap for the Postgres store once the pgx driver is installed.
+	catalog.Routes(mux, catalog.SampleStore())
 	cart.Routes(mux)
 	orders.Routes(mux)
 	prescriptions.Routes(mux)
