@@ -30,9 +30,21 @@ go run -tags postgres ./cmd/api
 
 The Postgres store (`internal/catalog/pgstore`) is behind the `postgres` build tag and has not been compiled or tested yet.
 
+## Auth
+
+Register, login, logout and `GET /api/auth/me` use server-side sessions: a random token in an HttpOnly, SameSite=Lax cookie, with only its SHA-256 hash stored in the `sessions` table (migration `0003_sessions.sql`). Passwords use PBKDF2-SHA256 (600k iterations, standard library). Registration always creates a `customer`; promote doctors, pharmacists and admins directly in the database:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
+```
+
+Protect a route with `authSvc.Require()` (any signed-in user) or `authSvc.Require(auth.RoleAdmin)`. Set `COOKIE_SECURE=true` when serving over HTTPS. Without `-tags postgres`, accounts live in memory and vanish on restart.
+
+Not built yet: login rate limiting, password reset, email verification.
+
 ## Status
 
-Scaffold only: all `/api/*` routes return 501. Next: auth, catalog, cart/orders, then Rx upload and the AI/doctor flow.
+Done: catalog (list, search, detail) and auth. Cart, orders, Rx upload and the AI/doctor flow are still `501` stubs.
 
 ## Design notes
 

@@ -28,14 +28,15 @@ func main() {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
-	auth.Routes(mux)
-	store, closeStore, err := newCatalogStore(cfg)
+	st, closeStores, err := newStores(cfg)
 	if err != nil {
-		slog.Error("catalog store", "err", err)
+		slog.Error("open stores", "err", err)
 		os.Exit(1)
 	}
-	defer closeStore()
-	catalog.Routes(mux, store)
+	defer closeStores()
+	authSvc := auth.New(st.auth, cfg.CookieSecure)
+	authSvc.Routes(mux)
+	catalog.Routes(mux, st.catalog)
 	cart.Routes(mux)
 	orders.Routes(mux)
 	prescriptions.Routes(mux)
